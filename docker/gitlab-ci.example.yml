@@ -1,0 +1,29 @@
+# Example: Android smoke test job using the Tinydroid image.
+# Runner requirement (config.toml): the docker executor must mount the
+# host node into job containers, and only one such job may run per host:
+#
+#   [[runners]]
+#     executor = "docker"
+#     [runners.docker]
+#       volumes = ["/cache", "/dev/full:/dev/full"]
+#
+# Replace the image with the registry path where tinydroid:0.11.5 is
+# pushed, and app-debug.apk with the artifact from the build job.
+
+android-smoke:
+  image: tinydroid:0.11.5
+  tags: [tinydroid]          # dedicated runner, concurrent = 1
+  variables:
+    NET: "1"
+    SIZE: "1080x1920"
+    DPI: "420"
+    LOCALE: "id-ID"
+    WAIT_MS: "12000"
+  script:
+    - tinydroid-entrypoint smoke "$CI_PROJECT_DIR/app-debug.apk" "$CI_PROJECT_DIR/out"
+    - test -s out/screen.png
+  artifacts:
+    when: always
+    paths:
+      - out/
+    expire_in: 1 week

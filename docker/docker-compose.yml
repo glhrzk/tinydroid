@@ -1,0 +1,18 @@
+services:
+  tinydroid:
+    build: .
+    image: tinydroid:0.11.5
+    # Host node required by Tinydroid's one-device lock. Only works on a
+    # real Linux host/VM, not inside another container.
+    volumes:
+      - /dev/full:/dev/full
+      - ./:/work
+    ports:
+      # 127.0.0.1 only: ADB has no authentication.
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:5555:5555"
+    environment:
+      LOCALE: id-ID
+      SIZE: 1080x1920
+      DPI: "420"
+    command: ["serve"]
